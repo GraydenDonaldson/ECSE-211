@@ -22,16 +22,24 @@ class Map:
         """
         # Move to center of the block
         self.robot.go_distance(self.robot.SQUARE_DIM/2)
+        last_x, last_y = self.robot.x_pos, self.robot.y_pos
         while not self._at_exit(x_exit, y_exit):
-                
-                if self.robot.ultrasonic_sensor_distance() >= 100:
-                    step = lambda: self.robot.turn_right_angle(90)
-                elif self.robot.ultrasonic_sensor_distance() <= self.MIN_DISTANCE_TO_WALL:
-                    step = lambda: self.robot.turn_left_angle(90)
-                else:
-                    step = lambda: self.robot.go_distance(self.robot.SQUARE_DIM)
-                
+            self.robot.update_odometer()
+            if self.robot.ultrasonic_sensor_distance() >= 100:
+                dis = ((last_x-self.x_pos())**2 + (last_y-self.y_pos())**2)**0.5
+                self.step_list.append(lambda: self.robot.go_distance())
+                step = lambda: self.robot.turn_right_arc(90)
                 self.step_list.append(step)
                 step()
-                sleep(self.robot.LOOP_DOWNTIME)
+
+            elif self.robot.touch_sensor.is_pressed():
+                self.robot.go_distance_back(self.robot.SQUARE_DIM/2)
+                dis = ((last_x-self.x_pos())**2 + (last_y-self.y_pos())**2)**0.5
+                self.step_list.append(lambda: self.robot.go_distance())
+                step = lambda: self.robot.turn_left_arc(90)
+                self.step_list.append(step)
+                step()
+                
+                
+            sleep(self.robot.LOOP_DOWNTIME)
         

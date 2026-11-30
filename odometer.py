@@ -1,3 +1,4 @@
+from utils.brick import wait_ready_sensors
 from math import radians, sin, cos, degrees
 from time import time, sleep
 
@@ -18,6 +19,7 @@ class Odometer:
         self.left_color_sensor = self.robot.left_color_sensor
         self.right_color_sensor = self.robot.right_color_sensor
         self.ultrasonic_sensor = self.robot.ultrasonic_sensor
+
         
         # Position
         self.x_pos = 0.0
@@ -40,8 +42,12 @@ class Odometer:
         self._ultrasonic_readings = []
         self._inital_max_x, self._initial_max_y = 0, 0
 
+        wait_ready_sensors()
+
         # Setup Ultrasonic
         self._find_initial_sensor_distance()
+
+        self.line_update = True
 
     # ============================================================
     # ROBOT SENSOR FUNCTIONS
@@ -81,9 +87,11 @@ class Odometer:
         """
         if self.ultrasonic_sensor is not None:
             if len(self._ultrasonic_readings) < 21:
-                self._ultrasonic_readings.append(self.ultrasonic_sensor.distance())
+                raw_input = self.ultrasonic_sensor.get_value()
+                if raw_input is not None:
+                    self._ultrasonic_readings.append(raw_input)
             else:
-                self._ultrasonic_readings.sort()[11]
+                self._ultrasonic_readings.sort()
                 if self._ultrasonic_readings[11] > 200:
                     if self._inital_max_x is None:
                         self._inital_max_x = self.x_pos
@@ -154,7 +162,7 @@ class Odometer:
                 self.line_downtime_flag_start = time()
 
                 # Return the robot to moving straight 
-                self.straight()
+                self.robot.straight()
                 # Both sensors over black line, snap to 90 degrees, update position:
 
                 # Snapping Angle:
