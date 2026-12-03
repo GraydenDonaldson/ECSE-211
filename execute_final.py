@@ -26,6 +26,22 @@ suzuki = FinalRobot(
     touch_sensor_id=2
 )
 
+def back_to_wall(robot):
+    x, y = robot.x_pos(), robot.y_pos()
+    if x > 7*robot.SQUARE_DIM:
+        # Top
+        robot.face_angle(180)
+    elif x < robot.SQUARE_DIM:
+        # Bottom
+        robot.face_angle(0)
+    elif y > 3 * robot.SQUARE_DIM:
+        # Right
+        robot.face_angle(270)
+    else:
+        # Left
+        robot.face_angle(90)
+
+
 try:
     suzuki.safest_to_point(x_entrance, y_entrance)
     suzuki.map.map_street()
@@ -37,6 +53,7 @@ try:
     suzuki.map.replay_map()
     suzuki.safest_to_point(x_drop, y_drop)
     # TODO: rotate robot here
+    back_to_wall(suzuki)
     suzuki.empty_contents()
     suzuki.safest_to_point(0, 0)
 

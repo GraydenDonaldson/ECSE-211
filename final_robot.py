@@ -10,7 +10,7 @@ class FinalRobot:
     # ============================================================
 
     WHEEL_RADIUS = 2.0        # cm, the radius of the wheels, used to calculate distance traveled
-    TRACK_WIDTH = 17.5        # cm, the distance between the centers of the wheels, used to calculate delta theta
+    TRACK_WIDTH = 16        # cm, the distance between the centers of the wheels, used to calculate delta theta
     DISTANCE_TO_CENTER  = 5   # cm, the distance from the sensors to the center of the robot
     SQUARE_DIM = 30.48        # cm, the length of the side of the square
     FAN_SPEED = -45.0          # rpm
@@ -133,9 +133,10 @@ class FinalRobot:
         """
         intial_theta = self.theta()
         self.pivot_right()
+        if angle < 0: print("negative angle")
         if intial_theta + angle > 360:
             # Incase the angle wraps back down to 0
-            while self.theta()-intial_theta <= 360-intial_theta and self.theta()-intial_theta <= angle:
+            while self.theta() >= intial_theta:
                 self.update_odometer()
                 sleep(self.LOOP_DOWNTIME)
             while self.theta() < angle - (360-intial_theta) and angle - (360-intial_theta) > 0:
@@ -159,9 +160,6 @@ class FinalRobot:
         if intial_theta + angle > 360:
             # Incase the angle wraps back down to 0
             while self.theta()-intial_theta <= 360-intial_theta and self.theta()-intial_theta <= angle:
-                self.update_odometer()
-                sleep(self.LOOP_DOWNTIME)
-            while self.theta() < angle - (360-intial_theta) and angle - (360-intial_theta) > 0:
                 self.update_odometer()
                 sleep(self.LOOP_DOWNTIME)
         else:
