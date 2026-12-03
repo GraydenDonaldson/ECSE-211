@@ -8,7 +8,7 @@ class Odometer:
     # COLOR CONSTANTS
     # ============================================================
 
-    BLACK_PERCENT = 0.19     # percent of the difference in color between the line and the board
+    BLACK_PERCENT = 0.15     # percent of the difference in color between the line and the board
     
     def __init__(self, robot):
         
@@ -38,7 +38,7 @@ class Odometer:
         self.previous_right_encoder = self.robot.right_motor.get_encoder()
 
         # Values for filtering ultrasonic sensor
-        self.curr_reading = None
+        self.curr_reading = 0
         self._ultrasonic_readings = []
         self._inital_max_x, self._initial_max_y = 0, 0
 
@@ -92,7 +92,7 @@ class Odometer:
                     self._ultrasonic_readings.append(raw_input)
             else:
                 self._ultrasonic_readings.sort()
-                if self._ultrasonic_readings[11] > 200:
+                if self._ultrasonic_readings[11] > 30:
                     if self._inital_max_x is None:
                         self._inital_max_x = self.x_pos
                         self._inital_max_y = self.y_pos

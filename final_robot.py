@@ -11,7 +11,7 @@ class FinalRobot:
 
     WHEEL_RADIUS = 2.0        # cm, the radius of the wheels, used to calculate distance traveled
     TRACK_WIDTH = 17.5        # cm, the distance between the centers of the wheels, used to calculate delta theta
-    DISTANCE_TO_CENTER  = 4   # cm, the distance from the sensors to the center of the robot
+    DISTANCE_TO_CENTER  = 5   # cm, the distance from the sensors to the center of the robot
     SQUARE_DIM = 30.48        # cm, the length of the side of the square
     FAN_SPEED = -45.0          # rpm
 
@@ -110,12 +110,12 @@ class FinalRobot:
         curr_x, curr_y = self.x_pos(), self.y_pos()
         while ((curr_x-self.x_pos())**2 + (curr_y-self.y_pos())**2)**0.5 <= distance:
             self.update_odometer()
-            self.correct_odometer()
+            #self.correct_odometer()
             sleep(self.LOOP_DOWNTIME)
         self.simple(0,0)
             
     def straight(self):
-        self.simple(self.SPEED, self.SPEED-1.5)
+        self.simple(self.SPEED-1.5, self.SPEED)
 
     
     def pivot_right(self):
@@ -135,7 +135,10 @@ class FinalRobot:
         self.pivot_right()
         if intial_theta + angle > 360:
             # Incase the angle wraps back down to 0
-            while (intial_theta + self.theta()) % 360 < angle - (360-intial_theta):
+            while self.theta()-intial_theta <= 360-intial_theta and self.theta()-intial_theta <= angle:
+                self.update_odometer()
+                sleep(self.LOOP_DOWNTIME)
+            while self.theta() < angle - (360-intial_theta) and angle - (360-intial_theta) > 0:
                 self.update_odometer()
                 sleep(self.LOOP_DOWNTIME)
         else:
@@ -152,10 +155,13 @@ class FinalRobot:
 
         """
         intial_theta = self.theta()
-        self.simple(90, 45)
+        self.simple(90, 35)
         if intial_theta + angle > 360:
             # Incase the angle wraps back down to 0
-            while (intial_theta + self.theta()) % 360 < angle - (360-intial_theta):
+            while self.theta()-intial_theta <= 360-intial_theta and self.theta()-intial_theta <= angle:
+                self.update_odometer()
+                sleep(self.LOOP_DOWNTIME)
+            while self.theta() < angle - (360-intial_theta) and angle - (360-intial_theta) > 0:
                 self.update_odometer()
                 sleep(self.LOOP_DOWNTIME)
         else:
@@ -164,9 +170,16 @@ class FinalRobot:
                 sleep(self.LOOP_DOWNTIME)
         self.simple(0,0)
 
-    
+    def empty_contents(self):
+        # TODO:
+        """Function to execute after the robot is at the deposite location and facing the right direction
+        
+        if we take the drop route, should back up and then go back forwards
+        if we take the motor route, should open and close the door 
+        """
+        pass
 
-    def turn_left_angle(self, angle):
+    def turn_left_arc(self, angle):
         """Turns left by a specific angle
         
         Args:
@@ -174,7 +187,7 @@ class FinalRobot:
 
         """
         intial_theta = self.theta()
-        self.simple(45, 90)
+        self.simple(35, 90)
         if intial_theta - angle < 0:
             # Incase the angle wraps back up to 360 
             while 0.0 <= self.theta() <= intial_theta or 360.0 - (angle-intial_theta) <= self.theta() <= 360.0:
@@ -186,7 +199,7 @@ class FinalRobot:
                 sleep(self.LOOP_DOWNTIME)
         self.simple(0,0)
 
-    def turn_left_arc(self, angle):
+    def turn_left_angle(self, angle):
         """Turns left by a specific angle
         
         Args:
@@ -213,11 +226,17 @@ class FinalRobot:
             angle (float): the angle to turn to 
 
         """
-
+        dif = abs(angle-self.theta())
         if self.theta() < angle:
-            self.turn_right_angle(abs(angle-self.theta()))
+            if dif <= 180:
+                self.turn_right_angle(dif)
+            else:
+                self.turn_left_angle(360-dif)
         else:
-            self.turn_left_angle(abs(angle-self.theta()))
+            if dif <= 180:
+                self.turn_left_angle(dif)
+            else:
+                self.turn_right_angle(360-dif)
 
     def safest_to_point(self, target_x, target_y):
         """
@@ -225,13 +244,6 @@ class FinalRobot:
         """
         target_x *= self.SQUARE_DIM
         target_y *= self.SQUARE_DIM
-        if abs(target_x - self.x_pos()) > self.POINT_TARGET_ERROR:
-            if target_x > self.x_pos():
-                self.face_angle(90)
-                self.go_distance(target_x-self.x_pos())
-            elif target_x < self.x_pos():
-                self.face_angle(270)
-                self.go_distance(self.x_pos()-target_x)
         if abs(target_y - self.y_pos()) > self.POINT_TARGET_ERROR:
             if target_y > self.y_pos():
                 self.face_angle(0)
@@ -239,3 +251,11 @@ class FinalRobot:
             elif target_y < self.y_pos():
                 self.face_angle(180)
                 self.go_distance(self.y_pos()-target_y)
+        if abs(target_x - self.x_pos()) > self.POINT_TARGET_ERROR:
+            if target_x > self.x_pos():
+                self.face_angle(90)
+                self.go_distance(target_x-self.x_pos())
+            elif target_x < self.x_pos():
+                self.face_angle(270)
+                self.go_distance(self.x_pos()-target_x)
+        self.simple(0, 0)
